@@ -1,8 +1,7 @@
 # 已读·YIDU
 
-把书里的话、自己的理解和还没想通的问题，放在同一张画布上。
+画布多被用来生图、做视频，却很少用在文字上。已读把画布和笔记的形式带回电子阅读——不只是总结一句话，而是把原文、理解和疑问放在同一张画布上，像笔记一下适合。
 
-**[下载 Windows 64 位版](https://github.com/zou-H-hong/YIDU/releases/download/v0.2.0/YIDU-0.2.0-win-x64.zip)**　·　[DeepSeek Harness 插件](https://github.com/zou-H-hong/YIDU/releases/download/v0.2.0/dsh-yidu-0.2.0.tgz)　·　[Windows 32 位临时版](https://github.com/zou-H-hong/YIDU/releases/download/v0.2.0/YIDU-0.2.0-win-x86.zip)　·　[全部版本与校验文件](https://github.com/zou-H-hong/YIDU/releases)
 
 ![已读的纸页画布。由《乡土中国》的一份婚宴名单，连到差序格局和一口水井的问题。](docs/canvas.png)
 
@@ -22,7 +21,11 @@
 | **Windows x86** | 临时兼容版，供 32 位系统试用。已在 64 位 Windows 下运行验证，尚未在原生 32 位系统实测。 |
 | **DSH 插件** | 已有 DeepSeek Harness 的用户可直接从对话里启动本地画布。无需另装 Windows 版。 |
 
+
+**[下载 Windows 64 位版](https://github.com/zou-H-hong/YIDU/releases/download/v0.2.0/YIDU-0.2.0-win-x64.zip)**　·　[DeepSeek Harness 插件](https://github.com/zou-H-hong/YIDU/releases/download/v0.2.0/dsh-yidu-0.2.0.tgz)　·　[Windows 32 位临时版](https://github.com/zou-H-hong/YIDU/releases/download/v0.2.0/YIDU-0.2.0-win-x86.zip)　·　[全部版本与校验文件](https://github.com/zou-H-hong/YIDU/releases)
+
 Windows 版会打开浏览器。若未自动打开，请访问 [localhost:5173](http://localhost:5173/)。保持服务窗口运行，保存后按 Ctrl+C 退出。两个 Windows 程序均未使用发布者证书签名，下载后可对照发布页的 `SHA256SUMS.txt` 校验。
+
 
 ### 安装 DSH 插件
 

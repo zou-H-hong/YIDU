@@ -69,7 +69,18 @@ node --experimental-websocket tests/desktop.mjs
 
 ## 构建 Windows 桌面版和 DSH 发行包
 
-完成上面的根目录和 desktop 依赖安装后，在 Windows x64 下运行 `npm.cmd run package:win`。脚本会重新构建桌面版，并在 `releases/<版本号>/` 生成 Windows x64 桌面 ZIP、DSH 插件 TGZ 和 `SHA256SUMS.txt`。脚本不会上传文件。自 v0.3.0 起停止构建旧 Windows 浏览器启动版及 32 位包。
+完成根目录和 desktop 依赖安装后，准备 [NSIS 3.13 便携编译器](https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/nsis-3.13.zip/download)。本次使用的 ZIP 的 SHA-256 为 `ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8`。将其解压到 `releases/build-tools/`，确认 `nsis-3.13/Bin/makensis.exe` 存在。也可以把环境变量 `MAKENSIS` 设为编译器的完整路径，或让 `makensis.exe` 在 PATH 中可用。
+
+在 Windows x64 下运行 `npm.cmd run package:win`。脚本从同一份桌面程序构建安装版 `YIDU-Setup-<版本号>-win-x64.exe` 和免安装版 `YIDU-<版本号>-win-x64.zip`，连同 DSH 插件 TGZ 和 `SHA256SUMS.txt` 写入 `releases/<版本号>/`。脚本不会上传文件。自 v0.3.0 起停止构建旧 Windows 浏览器启动版及 32 位包。
+
+安装程序仅为当前用户安装，默认目录为 `%LOCALAPPDATA%\Programs\YIDU`。安装脚本见 [installer.nsi](../desktop/installer.nsi)。卸载清单由 [installer.mjs](../desktop/installer.mjs) 根据本次构建生成，避免递归删除安装目录或操作应用数据目录。
+
+在没有已读安装记录和同名快捷方式的测试账户下，用 PowerShell 7 运行以下测试。它会临时写入当前用户的卸载注册项、桌面和开始菜单快捷方式，执行覆盖安装，逐文件对比 ZIP，运行桌面回归，最后卸载并检查额外文件是否保留。
+
+```powershell
+$env:CANVAS_TEST_PORT = '9843'
+./tests/installer.ps1
+```
 
 将 ZIP 完整解压到新的测试目录，再从仓库根目录执行下列命令。把路径换成实际解压后的程序路径。
 

@@ -20,7 +20,7 @@ function installProtocol(){
     const file=join(root,path);
     if(statSync(file).isFile())files.set('/'+path.split(sep).join('/'),file);
   }
-  if(!files.has('/index.html'))throw Error('桌面资源不完整，请重新解压。');
+  if(!files.has('/index.html'))throw Error('桌面资源不完整，请重新安装或完整解压免安装版。');
   protocol.handle('yidu',async request=>{
     const url=new URL(request.url);
     if(url.host!=='app'||url.username||url.password)return new Response(null,{status:403});

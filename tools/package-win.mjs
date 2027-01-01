@@ -1,4 +1,5 @@
 import {collectAssets} from './package-assets.mjs';
+import {buildInstaller} from '../desktop/installer.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -21,6 +22,7 @@ async function compile(input,file,format) {
 }
 if(process.platform!=='win32'||process.arch!=='x64')throw Error('请用 Windows x64 和 64 位 Node.js 构建');
 const {folder}=await import('../desktop/package.mjs');
+const installer=buildInstaller(folder,out,version);
 await compile('tools/dsh-entry.mjs',plugin+'/index.js','esm');
 
 const resources = new JSZip();
@@ -43,6 +45,7 @@ function record(filename){
   console.log(filename,hash);
 }
 if(!process.env.npm_execpath) throw Error('请使用 npm run package:win');
+record(installer);
 execFileSync(process.execPath,[process.env.npm_execpath,'pack','--ignore-scripts','--pack-destination','..'],{cwd:plugin,stdio:'inherit'});
 record('dsh-yidu-'+version+'.tgz');
 const app=new JSZip();

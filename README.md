@@ -59,20 +59,27 @@
 
 ## 下载与安装
 
-**[下载 Windows 64 位桌面版 v0.3.0](https://github.com/zou-H-hong/YIDU/releases/download/v0.3.0/YIDU-0.3.0-win-x64.zip)**　·　[DeepSeek Harness 插件](https://github.com/zou-H-hong/YIDU/releases/download/v0.3.0/dsh-yidu-0.3.0.tgz)　·　[版本说明和校验文件](https://github.com/zou-H-hong/YIDU/releases/tag/v0.3.0)
+**[前往 GitHub 下载最新版本](https://github.com/zou-H-hong/YIDU/releases/latest)**　展开发布页的 Assets，按需要选择 Windows 桌面版或 DeepSeek Harness 插件。
 
 ### Windows 桌面版
 
-把 ZIP 完整解压，进入 `YIDU` 文件夹，双击 `YIDU.exe`。已读会在独立窗口中打开，无需安装或手动启动服务。移动程序时请保留整个文件夹。当前版本未使用发布者证书签名，可用发布页的 `SHA256SUMS.txt` 校验下载文件。
+Windows 64 位用户任选一种即可。自 v0.3.1 起提供两种桌面包。
+
+| 下载文件 | 打开方式 |
+| --- | --- |
+| **安装版（推荐）** `YIDU-Setup-版本号-win-x64.exe` | 双击运行，确认安装位置，以后从桌面或开始菜单打开「已读」。 |
+| **免安装版** `YIDU-版本号-win-x64.zip` | 完整解压，进入 `YIDU` 文件夹，双击 `YIDU.exe`。移动时请保留整个文件夹。 |
+
+同一台电脑的同一 Windows 账户下，两种桌面版共用本机画布库。切换或升级前请先退出已读。安装版可在原目录覆盖升级，也可从 Windows 设置中卸载，卸载保留笔记。程序尚未签名，可用发布页的 `SHA256SUMS.txt` 校验下载文件。
 
 **旧版用户请先迁移笔记。** 从 v0.3.0 起，Windows 仅支持 64 位独立桌面版。原浏览器启动版和 32 位临时版已停止支持。请在原浏览器中点顶部画布名称 →「导出画布包」，再到桌面版点画布名称 →「导入」。逐张迁移并检查附件，确认笔记完整后再清理旧数据。详见[迁移步骤](docs/使用说明.md#从浏览器迁移到桌面版或换电脑)。
 
 ### DeepSeek Harness 插件
 
-已有 DSH 的用户可单独使用插件。在下载目录打开终端，运行以下命令。使用其他配置时，请把 `web` 换成对应的配置名。
+已有 DSH 的用户可单独下载发布页的插件 TGZ。在下载目录打开终端，按实际版本替换文件名。使用其他配置时，请把 `web` 换成对应的配置名。
 
 ```sh
-dsh plugin --profile web add ./dsh-yidu-0.3.0.tgz
+dsh plugin --profile web add ./dsh-yidu-0.3.1.tgz
 ```
 
 重启对应的 DSH 会话，输入 `/yidu`，点击返回的本机链接。输入 `/yidu stop` 停止服务。插件不会自动读取 DSH 聊天记录或沿用其模型密钥。

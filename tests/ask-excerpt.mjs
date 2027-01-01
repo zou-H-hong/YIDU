@@ -1,0 +1,91 @@
+import {launchChrome,connect,freshNavigate,sleep,check,summarize} from './cdp.mjs';
+const chrome=await launchChrome(),results=[],errors=[];
+const timeout=setTimeout(()=>{chrome.kill();process.exit(2)},80000);
+try{
+  const c=await connect(),run=s=>c.evaluate(s);
+  c.on('Runtime.exceptionThrown',e=>errors.push(e.exceptionDetails.exception?.description??e.exceptionDetails.text));
+  const verify=async (name,s)=>check(results,name,!!await run(s));
+  const click=async selector=>{
+    const pt=await run(`(()=>{let el=document.querySelector('${selector}');if(!el)throw Error('${selector}');el.scrollIntoView({block:"nearest"});const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+    await c.click(...pt);await sleep(180);
+  };
+  const wait=async test=>{for(let i=0;i<65;i++){if(await run(test))return true;await sleep(100)}return false};
+  const esc=async()=>{await c.key('keyDown','Escape','Escape');await c.key('keyUp','Escape','Escape');await sleep(180)};
+  const url='http://localhost:5173/';
+  await freshNavigate(c,url);
+  await run(`(async()=>{
+    const {textDoc}=await import('/src/canvas/duplicate.ts');
+    window.st=window.__canvasStore.getState;
+    window.calls=[];
+    const original=window.fetch;
+    window.fetch=async(url,opts)=>{
+      if(!String(url).startsWith('https://example.invalid'))return original(url,opts);
+      calls.push(JSON.parse(opts.body).messages[0].content);
+      return Response.json({choices:[{message:{content:'村子里，两户人家结成亲家。\\n彼此的责任、往来和家庭分工也随之改变。'}}]});
+    };
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.lastCopy=t}}});
+    localStorage.setItem('text-canvas.ai.settings',JSON.stringify({apiKey:'mock-key',baseUrl:'https://example.invalid/v1',chatModel:'deepseek-flash'}));
+    window.src=st().addTextBlock({x:230,y:245},textDoc('关于婚姻的讨论。\\n婚姻与生育制度\\n家庭是怎样形成的？'));
+    window.book=st().addBookBlock(new Blob(['婚姻意味着两个家庭的亲属关系。']),'乡土中国与生育制度.txt',{x:195,y:502});
+    window.note=st().addTextBlock({x:635,y:520},textDoc('阅读笔记：姻亲往来'));
+    st().setSelection({type:'none'});
+  })()`);
+  await sleep(400);
+  async function select(){
+    const pt=await run(`(()=>{const p=document.querySelector('.ProseMirror p:nth-child(2)');const range=document.createRange();range.selectNodeContents(p);const r=range.getBoundingClientRect();return [r.left+1,r.top+r.height/2,r.right-1]})()`);
+    await c.dblclick(pt[0],pt[1]);await sleep(180);
+    await c.drag(pt[0],pt[1],pt[2],pt[1]);await sleep(200);
+    await verify('选区工具条使用 AI问', "document.querySelector('.selection-toolbar button[title=用选中文字提问]')?.innerText==='AI问'");
+    await click('.selection-toolbar button[title=用选中文字提问]');
+  }
+  await select();
+  await verify('选文虚线只在草稿中展示',"getComputedStyle(document.querySelector('.ProseMirror .ask-outline')).outlineStyle==='dashed'&&!JSON.stringify(st().blocks[0].doc).includes('ask-outline')");
+  await verify('显示端点草稿，只引用选文并聚焦输入', "document.activeElement.matches('.branch-prompt textarea')&&!!document.querySelector('.branch-card')&&document.querySelector('.branch-context').textContent.includes('婚姻与生育制度')&&!calls.length");
+  await esc();
+  await verify('取消不留空块、标记或连线',"!document.querySelector('.ask-outline,.branch-prompt')&&st().blocks.length===3&&!st().edges.length&&!JSON.stringify(st().blocks[0].doc).includes('anchor')");
+  await select();
+  const question='用一个村庄里的具体例子，解释这两者有什么联系？';
+  await c.type(question);
+  await click('.branch-add');
+  await verify('加选画布文稿，隐藏管理入口', "document.querySelectorAll('.branch-picker label').length===2&&!document.querySelector('.branch-prompt [title=管理模型]')&&!!document.querySelector('.branch-prompt select')");
+  await c.type('乡土');await sleep(140);
+  await verify('搜索只留下目标书籍',"document.querySelectorAll('.branch-picker label').length===1");
+  await click('.branch-picker label');
+  await c.screenshot('tests/shots/branch-add.png');
+  await esc();
+  await verify('Esc 只收起列表，保留引用和问题',"!document.querySelector('.branch-picker')&&document.querySelector('.branch-context').textContent.includes('2 项')&&document.activeElement.value.includes('村庄')&&!calls.length");
+  await click('.branch-add');await click('.branch-picker label:nth-child(2)');await click('.branch-pick-head button');
+  await click('.branch-send');
+  check(results,'成功生成',await wait("!!document.querySelector('[data-ai-answer]')"),await run("document.querySelector('.branch-prompt')?.innerText"));
+  await verify('只提供选文和所选材料，无原框全文', "calls.length===1&&['婚姻与生育制度','两个家庭的亲属关系','姻亲往来'].every(t=>calls[0].includes(t))&&!calls[0].includes('家庭是怎样形成的')");
+  await verify('回答连到原框，保留三项来源', "st().edges[0].from.target.blockId===src&&st().blocks.at(-1).generation.sources.length===3");
+  await click('.answer-prompt');await click('.answer-tag .question-copy');
+  check(results,'可展开并复制完整问题',await run("lastCopy")===question&&await run("document.querySelector('.answer-prompt').ariaExpanded==='true'"));
+  await click('.top-bar [title*=侧边栏]');
+  await verify('侧栏问题下方列出三项画布引用', "document.querySelectorAll('.reply-sources .ref-chip').length===3&&document.querySelector('.reply-sources').nextElementSibling.matches('.ai-answer-body')");
+  await c.click(501,492);await sleep(1500);
+  await c.screenshot('tests/shots/ask-excerpt.png');
+  await click('.reply-sources button');
+  await verify('跳到选文，准确高亮原句',"st().selection.blockIds[0]===src&&Array.from(CSS.highlights.get('ai-excerpt')??[])[0]?.toString()==='婚姻与生育制度'");
+  await click('.reply-sources button:nth-child(2)');
+  await verify('文稿引用定位到文档块',"st().selection.blockIds[0]===book");
+  await click('.locate-answer');
+  await verify('侧栏定位生成结果',"st().selection.blockIds[0]===st().blocks.at(-1).id");
+  const r=await run(`(()=>{
+    const p=document.querySelector('[data-ai-answer] .ProseMirror p');
+    const range=document.createRange();range.setStart(p.firstChild,4);range.setEnd(p.firstChild,12);
+    const r=range.getBoundingClientRect();
+    return [r.left+1,r.top+r.height/2,r.right-1];
+  })()`);
+  await c.dblclick(r[0],r[1]);await sleep(200);
+  await c.drag(r[0],r[1],r[2],r[1]);await sleep(200);
+  await click('.selection-toolbar button[title=用选中文字提问]');
+  await verify('在已有回答上划词追问，只引用该句，保留原回答', "document.querySelector('.branch-context')?.textContent.includes('两户人家结成亲家')&&calls.length===1&&document.querySelectorAll('[data-ai-answer]').length===1");
+  await esc();
+  await sleep(1100);await freshNavigate(c,url);
+  if(!await run("!!document.querySelector('.ai-sidebar')"))await click('.top-bar [title*=侧边栏]');
+  await verify('刷新后问题和引用可恢复',"document.querySelector('.answer-prompt').textContent.includes('村庄')&&document.querySelectorAll('.reply-sources .ref-chip').length===3");
+  await click('.reply-sources button');
+  await verify('刷新后仍然能定位选文',"CSS.highlights.has('ai-excerpt')");
+  check(results,'无脚本异常',errors.length===0,JSON.stringify(errors).slice(0,220));
+}finally{clearTimeout(timeout);chrome.kill();if(!summarize(results))process.exitCode=1}

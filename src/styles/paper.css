@@ -1,0 +1,96 @@
+/* ===== 手写体 ===== */
+@font-face {
+  font-family: 'RuanBi';
+  src: url('/fonts/reader/wenkai.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'MaShangXingKai';
+  src: url('/fonts/reader/ma.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* ===== 墨色/纸面 变量 ===== */
+:root {
+  --tool-surface: #e7e7e8;
+  --tool-line: #cfcfd1;
+  --tool-text: #34363a;
+  --tool-muted: #6a6d74;
+  --tool-hover: #dadbdd;
+  --tool-active: #c9cbd0;
+  --tool-shadow: 0 2px 4px #1b20230a, 0 7px 20px #1b20230f;
+  --glass: #ffffffb8;
+  --glass-rim: #ffffffed;
+  --glass-shadow: #242c3421;
+  --link-start: #2489f2;
+  --link-light: #1ec7e4;
+  --link-end: #2089d9;
+  --link-label: #276d9a;
+  --link-label-bg: #edf8ff;
+  --paper-bg: #f2f1f0;
+  --paper-dot: rgba(66, 76, 84, .04);
+  --text-paper: #faf9f8;
+  --frame-gray: #b9b8b6;
+  --selected: #307d80;
+  --selected-soft: rgba(48, 125, 128, .09);
+  --paper-line: rgba(60, 50, 40, 0.055);
+  --ink: #2b2620;
+  --ink-soft: #5c5347;
+  --ink-faint: #8a7f70;
+  --accent: #c0392b; /* 朱砂红：标注/强调 */
+  --accent-soft: rgba(192, 57, 43, 0.12);
+  --selection: rgba(52, 116, 186, 0.18);
+  --edge-default: #2b2620;
+  --card-bg: rgba(250, 248, 243, 0.94);
+  --card-stroke: rgba(43, 38, 32, 0.24);
+  --card-stroke-strong: rgba(43, 38, 32, 0.45);
+  --ai-grad: linear-gradient(120deg, #7a86c8, #c88bb8, #8bc8a8);
+  /* 旧画布实际使用系统楷体。内置手写字体只在显式选择时加载。 */
+  --font-hand: 'KaiTi', '楷体', 'STKaiti', serif;
+  --font-ui: 'KaiTi', '楷体', 'STKaiti', serif;
+}
+
+/* 工具、引文及关联线的暗色配色。暂不改变全局主题或跟随系统切换。 */
+:root[data-theme="dark"] {
+  --paper-dot: rgba(230, 235, 240, .095);
+  --tool-surface: #303135;
+  --tool-line: #494b51;
+  --tool-text: #f0f1f3;
+  --tool-muted: #b6b9c0;
+  --tool-hover: #414349;
+  --tool-active: #53565e;
+  --tool-shadow: 0 4px 14px #0003;
+  --glass: #35383cc4;
+  --glass-rim: #ffffff24;
+  --glass-shadow: #0006;
+  --link-start: #268cff;
+  --link-light: #45e2ff;
+  --link-end: #2bafff;
+  --link-label: #8dd5ff;
+  --link-label-bg: #193349;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-hand);
+  color: var(--ink);
+  background-color: var(--paper-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--selection);
+}

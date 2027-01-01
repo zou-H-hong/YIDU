@@ -1,0 +1,63 @@
+/* 画布纸纹与阅读器的纸张设置分开，画布只绘制一层平铺纹理。 */
+:root[data-theme=classic] {
+  --paper-dot:rgba(66,76,84,.04);
+  --tool-surface:#e7e7e8; --tool-text:#34363a; --tool-line:#cfcfd1;
+  --tool-hover:#dadbdd; --tool-active:#c9cbd0; --tool-muted:#6a6d74;
+  --ink:#2b2620; --ink-soft:#5c5347; --ink-faint:#8a7f70;
+}
+:root[data-texture=grain] .canvas-viewport {background-image:var(--grain)}
+:root[data-texture=fiber] .canvas-viewport {background-image:url('/paper-fiber.svg')}
+:root[data-texture=laid] .canvas-viewport {background-image:url('/paper-laid.svg')}
+:root .view-menu {min-width:232px}
+.reading-modes [data-mode=classic] i {background:#f2f1f0}
+.paper-textures {display:flex;gap:3px;margin:1px 2px 4px}
+.paper-textures button {flex:1;border:0;border-radius:6px;padding:5px 0;color:var(--tool-muted);font:12px/1.4 system-ui;background:none;cursor:pointer}
+.paper-textures button:hover {background:var(--tool-hover)}
+.paper-textures [aria-pressed=true]{background:var(--tool-active);color:var(--pen-link)}
+
+/* 虚线表达底色，选中光圈单独绘制。旧边框数据不影响显示。 */
+:root .text-block:not(.free-text) {
+  background-color:var(--block-fill);background-clip:padding-box;
+  border:1.25px dashed var(--block-stroke);border-radius:8px;
+}
+:root .text-block:not(.free-text):hover {border-color:color-mix(in srgb,var(--block-stroke),black 8%)}
+:root .text-block[data-contrast=dark] {--marker-strength:29%;--card-ink:#f7f6ed;--tag-ink:#c4e2db;--tag-fill:#27433f}
+:root .text-block[data-contrast=light] {--marker-strength:100%;--card-ink:#232824;--tag-ink:#305e59;--tag-fill:#e0ede8}
+:root .text-block[data-contrast] .ProseMirror {color:var(--card-ink)}
+:root .text-block[data-contrast] .answer-tag {color:var(--tag-ink)}
+:root .text-block[data-contrast] .answer-tag button {color:inherit}
+:root .text-block[data-contrast] .answer-tag button:hover {color:var(--card-ink)}
+:root .text-block[data-contrast] .answer-tag b {background:var(--tag-fill)}
+:root .text-block[data-contrast=dark] .decoration-circle {--pen:#e1be77}
+:root .text-block[data-contrast=light] .decoration-circle {--pen:#b56440}
+:root .text-block[data-contrast=dark] .ProseMirror [style*="color: rgb(43, 38, 32)"] {color:var(--card-ink)!important}
+
+/* 面板挂载在画布变换层之外，保持控件与鼠标在所有缩放等级对齐。 */
+.card-palette {
+  position:fixed;z-index:450;width:min(254px,100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;
+  background:var(--tool-surface);border:1px solid var(--tool-line);color:var(--tool-text);
+  padding:11px;box-shadow:0 5px 24px #18251e1c,0 1px 3px #18251e0c;
+  border-radius:14px;font:12px/1.4 system-ui;user-select:none;overscroll-behavior:contain
+}
+.card-palette button {font:inherit;background:transparent;color:inherit;border:0;padding:6px;border-radius:7px;cursor:pointer}
+.card-palette button:hover {background:var(--tool-hover)}
+.card-palette button[aria-pressed=true]{color:var(--pen-link);background:var(--tool-active)}
+.paint-actions {display:flex;align-items:center;justify-content:space-between;gap:7px}
+.paint-actions button {padding:6px 10px}
+.paint-actions .custom-paint {display:flex;align-items:center;gap:5px}
+.custom-paint::before {content:"";width:13px;height:13px;background:conic-gradient(#cd8979,#eac47d,#91bb89,#7ea9c7,#af91bd,#cd8979);border-radius:50%}
+.paint-grid {margin-top:8px;padding-top:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;border-top:1px solid var(--tool-line)}
+.paint-grid button {display:grid;place-items:center;gap:5px;color:var(--tool-muted)}
+.paint-grid i,.paint-actions i {width:35px;height:24px;border-radius:6px;border:1px solid var(--tool-line)}
+.paint-plane {position:relative;height:128px;margin:10px 3px 12px;touch-action:none;cursor:crosshair;border-radius:7px;
+  background-image:linear-gradient(transparent,#000),linear-gradient(to right,white,transparent)}
+.paint-plane span {position:absolute;width:13px;height:13px;border:2px solid white;border-radius:50%;box-shadow:0 0 3px #0008;transform:translate(-50%,-50%);pointer-events:none}
+.paint-hue {display:block;width:calc(100% - 6px);margin:0 3px;appearance:none;background:linear-gradient(to right,red,#ff0,#0f0,cyan,blue,#f0f,red);height:10px;border-radius:8px;cursor:pointer}
+.paint-hue::-webkit-slider-thumb {appearance:none;width:14px;height:14px;box-shadow:0 0 3px #0008;border:2px solid white;border-radius:50%;background:#ffffff3b}
+.paint-alpha {display:flex;align-items:center;gap:9px;margin:14px 2px 10px}
+.paint-alpha input {flex:1;width:0;min-width:0;accent-color:var(--pen-link)}
+.paint-alpha output {text-align:right;width:34px;font-variant-numeric:tabular-nums}
+.paint-hex {min-width:0;flex:1;letter-spacing:.45px;font:13px/1.4 monospace;border-radius:7px;border:1px solid var(--tool-line);padding:6px 9px;background:transparent;color:inherit}
+.card-palette .apply-paint {background:#356b63;color:white;padding-inline:15px}
+.card-palette .apply-paint:hover {background:#28564f}
+.card-palette .apply-paint:disabled {opacity:.5;cursor:default}

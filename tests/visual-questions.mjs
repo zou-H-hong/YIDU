@@ -1,0 +1,96 @@
+import {launchChrome,connect,freshNavigate,sleep,check,summarize} from './cdp.mjs';
+const results=[],chrome=await launchChrome(),errors=[];
+try{
+ const c=await connect(),run=s=>c.evaluate(s),url='http://localhost:5173/';
+ c.on('Runtime.exceptionThrown',e=>errors.push(e.exceptionDetails.exception?.description??e.exceptionDetails.text));
+ c.on('Page.javascriptDialogOpening',()=>c.send('Page.handleJavaScriptDialog',{accept:true}));
+ const verify=async(name,s)=>check(results,name,!!await run(s));
+ const wait=async s=>{for(let i=0;i<45;i++){if(await run(s))return true;await sleep(100)}return false};
+ const click=async s=>{await run('document.querySelector('+JSON.stringify(s)+').click()');await sleep(160)};
+ const focus=async s=>{await run('document.querySelector('+JSON.stringify(s)+').focus()');await sleep(130)};
+ const sidebar=async()=>{if(!await run("!!document.querySelector('.ai-sidebar')"))await click('.top-bar [title*="侧边栏"]')};
+ const init=async()=>await run(`(async()=>{
+    window.st=window.__canvasStore.getState;
+    const svc=await import('/src/ai/services.ts');
+    window.cfg=svc.emptySettings();window.serv=svc.makeService(svc.presets.find(p=>p.id==='compat'));
+    serv.baseUrl='https://example.invalid/v1';serv.chatModel='text-model';serv.apiKey='mock';
+    serv.models=[{id:'text-model',kind:'chat',vision:false},{id:'read-vision',kind:'chat',vision:true}];
+    cfg.services.push(serv);cfg.chatId=serv.id;svc.saveSettings(cfg);
+    const real=fetch;window.calls=[];
+    window.fetch=async(u,o)=>{
+      if(!String(u).startsWith(serv.baseUrl))return real(u,o);
+      calls.push(JSON.parse(o.body));
+      return Response.json({choices:[{message:{content:'已收到图片。'}}]});
+    };
+    window.packet=()=>{
+      const dt=new DataTransfer();
+      const data=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='),a=>a.charCodeAt(0));
+      dt.items.add(new File([data],'我的截图.png',{type:'image/png'}));
+      return dt;
+    };
+    window.chooseVision=selector=>{
+      const el=document.querySelector(selector);el.selectedIndex=1;el.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+  })()`);
+ await freshNavigate(c,url);await init();
+ await run(`(async()=>{
+   const {textDoc}=await import('/src/canvas/duplicate.ts');
+   window.book=st().addBookBlock(new Blob(['深入理解需要回忆而不只是重复阅读。']),'学习笔记.txt',{x:160,y:190});
+   window.note=st().addTextBlock({x:520,y:232},textDoc('主动回忆比重复阅读更有效。'));
+   st().addIcon({kind:'custom',pos:{x:134,y:128},mark:{shape:'ellipse',w:310,h:186,style:{color:'#b44033',width:3}}});
+   st().addEdge({kind:'annot',from:{target:{type:'point',pos:{x:293,y:206}}},to:{target:{type:'point',pos:{x:615,y:213}}},directed:true});
+ })()`);
+ await sleep(340);
+ await c.drag(85,100,885,410);await sleep(230);
+ await verify('普通框选包含四项',"st().selection.fromMarquee&&st().selection.edgeIds.length===1&&st().selection.iconIds.length===1&&st().selection.blockIds.length===2");
+ await sidebar();await focus('.ai-sidebar textarea');await c.type('怎么理解这句');
+ await verify('不用打开引用菜单，输入框直接接收选区',"document.querySelectorAll('.ai-sidebar .ai-composer .ref-chip').length===4");
+ await click('.ai-sidebar .composer-send');
+ await verify('普通框选后文字模型弹窗，未请求网络',"!!document.querySelector('.vision-warning[open]')&&calls.length===0");
+ await click('.vision-warning button');
+ await run("chooseVision('.ai-sidebar .composer-model')");await sleep(140);
+ await run("document.querySelector('.ai-sidebar textarea').dispatchEvent(new ClipboardEvent('paste',{clipboardData:packet(),bubbles:true,cancelable:true}))");await sleep(150);
+ await verify('侧栏可粘贴截图，不生成独立画布块',"st().blocks.length===2&&document.querySelector('.ai-sidebar .photo-chip img')?.naturalWidth===1");
+ await c.screenshot('tests/shots/visual-selection.png');
+ await click('.ai-sidebar .composer-send');
+ check(results,'图片、画布图、原文同时进入模型',await wait("calls.length===1&&calls[0].messages[0].content.length===3&&calls[0].messages[0].content[0].text.includes('深入理解')&&!!document.querySelector('.sent-images img')"));
+ await verify('放到画布和删除为小图标',"!!document.querySelector('.pin-answer svg')&&!!document.querySelector('.delete-reply svg')&&!document.querySelector('.pin-answer').innerText.trim()");
+ await click('.sent-images button');await verify('问题中的图片可打开',"document.querySelector('.sent-image-preview[open] img')?.naturalWidth===1");
+ await click('.sent-image-preview button');await click('.pin-answer');
+ await click('.delete-reply');
+ await verify('侧栏删除已放置问答保留画布，清理追问引用', "!document.querySelector('.ai-reply')&&!!document.querySelector('[data-ai-answer]')&&!document.querySelector('.ai-sidebar .ai-composer .ref-chip')");
+ await run('st().setSelection({type:"none"})');await sleep(140);
+ await run(`(()=>{const f=document.querySelector('.inline-question .photo-input');f.files=packet().files;f.dispatchEvent(new Event('change',{bubbles:true}))})()`);await sleep(220);
+ await verify('浮岛独立上传', "!!document.querySelector('.inline-question .photo-chip')&&!document.querySelector('.ai-sidebar .photo-chip')");
+ await click('.inline-question .photo-chip button');
+ await verify('可移除待发图片',"!document.querySelector('.inline-question .photo-chip')");
+ await run("document.querySelector('.inline-question').dispatchEvent(new DragEvent('drop',{dataTransfer:packet(),bubbles:true,cancelable:true}))");await sleep(200);
+ await click('.inline-question .composer-send');
+ await verify('只上传图片也校验模型',"!!document.querySelector('.vision-warning[open]')&&calls.length===1");
+ await click('.vision-warning button');
+ await run("chooseVision('.inline-question .composer-model')");await sleep(140);await click('.inline-question .composer-send');
+ check(results,'浮岛拖入图片后成功发送',await wait("calls.length===2&&calls[1].messages[0].content[1].image_url.url.startsWith('data:image/png')&&!!document.querySelector('.ai-reply .sent-images img')"));
+ await run("st().setViewport({x:0,y:0,zoom:1});st().setSelection({type:'block',blockIds:[note]})");
+ await sleep(220);
+ const port=await run(`(()=>{const r=document.querySelector('[data-port-block="'+note+'"][data-port-side="bottom"]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+ await c.drag(...port,755,540,10);await sleep(280);
+ await c.screenshot('tests/shots/branch-photo.png');
+ await run("document.querySelector('.branch-prompt textarea').dispatchEvent(new ClipboardEvent('paste',{clipboardData:packet(),bubbles:true,cancelable:true}))");await sleep(170);
+ await verify('端点对话支持粘贴和图片选择', "!!document.querySelector('.branch-prompt .photo-chip')&&!!document.querySelector('.branch-prompt .photo-button')");
+ await run("chooseVision('.branch-prompt .model-switch select')");await sleep(140);await click('.branch-send');
+ check(results,'端点选文和图片一起发送',await wait("calls.length===3&&calls[2].messages[0].content[0].text.includes('主动回忆')&&calls[2].messages[0].content[1].image_url.url.startsWith('data:image/png')"));
+ await verify('导出包能还原图片和问题',`(async()=>{
+   const {archive,unpack,packageFiles}=await import('/src/storage/package.ts');
+   const {liveSnapshot}=await import('/src/storage/library.ts');
+   const clone=await unpack(await archive(liveSnapshot(st().toCanvasFile())));
+   const files=await packageFiles(clone);
+   return clone.assets.size===4&&files.get('总稿.md').includes('我的截图.png');
+ })()`);
+ await run("(async()=>await (await import('/src/storage/useAutosave.ts')).saveNow())()");
+ await freshNavigate(c,url);await init();await sidebar();
+ await verify('重开后图片保留，删除过的问答不会再现', "document.querySelectorAll('.sent-images>button').length===2&&st().blocks.filter(b=>b.generation).length===3&&!document.querySelector('.ai-sidebar-body').innerText.includes('怎么理解这句')");
+ await focus('.ai-sidebar textarea');await c.type('普通问题');await click('.ai-sidebar .composer-send');await sleep(220);
+ await click('.ai-reply:last-child .delete-reply');
+ await verify('侧栏独立回答可以删除', "!st().sidebarAnswers.some(b=>b.generation.prompt==='普通问题')&&!document.querySelector('.ai-sidebar-body').innerText.includes('普通问题')");
+ check(results,'无运行异常',!errors.length,JSON.stringify(errors));
+}finally{chrome.kill();if(!summarize(results))process.exitCode=1}

@@ -1,0 +1,30 @@
+.ai-progress,.ai-trace,.ai-recent,.ai-legacy {
+  font:12px/1.65 "Microsoft YaHei UI",system-ui,sans-serif;
+  color:#526d7e;
+  font-variant-numeric:tabular-nums;
+}
+.ai-progress>div:first-child { display:flex; align-items:center; gap:10px; }
+.ai-progress strong { font-size:13px; font-weight:500; }
+.ai-progress span { flex:1; color:#6f818d; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ai-track { margin-top:11px; height:4px; border-radius:3px; background:#dee7ee; overflow:hidden; }
+.ai-track::before {
+  content:""; display:block; width:42%; height:100%; border-radius:inherit;
+  background:linear-gradient(90deg,transparent,#598eb0 55%,#74bfb7);
+  animation:ai-wait 1.6s ease-in-out infinite alternate;
+}
+@keyframes ai-wait { from {transform:translateX(-35%)} to {transform:translateX(175%)} }
+@media(prefers-reduced-motion:reduce){.ai-track::before {animation:none;width:100%;}}
+.ai-background {
+  position:fixed; bottom:86px; left:50%; transform:translateX(-50%); z-index:340;
+  width:min(330px,90vw); padding:12px 16px; border:1px solid #ccdbe4; border-radius:12px;
+  background:#fafcfe; box-shadow:0 4px 20px #34475a15; pointer-events:none;
+}
+.ai-trace summary,.ai-recent summary { cursor:pointer; padding:4px 0; }
+.ai-trace summary:hover,.ai-recent summary:hover { color:#235a78; }
+.ai-recent { padding:2px 8px; }
+.ai-recent .ai-trace { padding:3px 0; border-top:1px solid #dce3e6; }
+.ai-trace dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; padding:7px 0 3px; margin:0; }
+.ai-trace dt { color:#737d86; }
+.ai-trace dd { margin:0; overflow-wrap:anywhere; }
+.ai-reply .ai-side-card-head span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.ai-reply .ai-side-card-head button { flex:none; }

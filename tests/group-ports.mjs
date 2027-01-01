@@ -1,0 +1,78 @@
+import {launchChrome,connect,freshNavigate,sleep,check,summarize} from './cdp.mjs';
+const results=[],chrome=await launchChrome();
+try{
+  const c=await connect(),errors=[];
+  c.on('Runtime.exceptionThrown',e=>errors.push(e.exceptionDetails.text));
+  await freshNavigate(c,'http://localhost:5173/');
+  const run=expr=>c.evaluate(expr);
+  const state=expr=>run('((s)=>'+expr+')(window.__canvasStore.getState())');
+  const pt=sel=>run(`(()=>{const r=document.querySelector('${sel}').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+  const key=async(k,mod=2)=>{await c.key('keyDown',k,'Key'+k.toUpperCase(),mod);await c.key('keyUp',k,'Key'+k.toUpperCase(),mod);await sleep(140)};
+  const [g,h,b]=await state(`{
+    const make=(x,y,text)=>s.addTextBlock({x,y},{type:'doc',content:[{type:'paragraph',content:[{type:'text',text}]}]});
+    const a=make(188,215,'先选择要读的章节'),a2=make(188,335,'写下值得追问的问题');
+    s.createGroup({blockIds:[a,a2],edgeIds:[],iconIds:[]},{x:140,y:160,w:416,h:310});
+    const g=window.__canvasStore.getState().groups[0].id;
+    const b=make(824,215,'对照两位作者的观点'),b2=make(824,335,'补充书里的例子');
+    s.createGroup({blockIds:[b,b2],edgeIds:[],iconIds:[]},{x:776,y:160,w:416,h:310});
+    return [g,window.__canvasStore.getState().groups[0].id,b];
+  }`);
+  await sleep(300);
+  const port=(id,side)=>`[data-port-block="${id}"][data-port-side="${side}"]`;
+  const group=id=>`[data-group-id="${id}"]`;
+  const drag=async(a,b)=>{await c.drag(...a,...b,9);await sleep(150)};
+  const last=()=>state('s.edges.at(-1)');
+  await c.click(164,188);await sleep(200);
+  for(const side of ['left','top','right','bottom']){
+    const p=await pt(port(g,side));
+    check(results,'四边可点击 '+side,await run(`document.elementFromPoint(${p}).matches('${port(g,side)}')`));
+  }
+  const r=await pt(port(g,'right')),l=await pt(port(h,'left'));
+  await c.mouse('mousePressed',...r,{clickCount:1});
+  await c.mouse('mouseMoved',...l);await sleep(140);
+  const preview=await run("document.querySelector('.edge-preview')?.getAttribute('d')");
+  check(results,'群组到群组吸附',await run("window.__connectStore.getState().snappedPort?.blockId")==h);
+  await c.mouse('mouseReleased',...l,{clickCount:1});await sleep(140);
+  const link=await last();
+  check(results,'端点手动连接使用 AI 路径',link.kind==='ai'&&!link.directed);
+  const path=()=>run(`document.querySelector('[data-edge-id="${link.id}"] [data-edge-kind]').getAttribute('d')`);
+  check(results,'两端绑定组而非组内块',link.from.target.blockId===g&&link.to.target.blockId===h&&link.from.target.side==='right'&&link.to.target.side==='left');
+  check(results,'预览与落线一致',!!preview && preview===await path());
+  check(results,'拉线没有移动组框',await state('s.groups[1].x===140&&s.blocks[0].pos.x===188'));
+  await c.click(164,188);await sleep(210);
+  await c.mouse('mouseMoved',620,574,{buttons:0});await sleep(220);
+  await c.screenshot('tests/shots/group-ports.png');
+  await drag([164,188],[194,258]);
+  check(results,'整体移动，连接端随动',(await path()).startsWith('M586 385')&&await state('s.blocks[0].pos.y===285'),await path());
+  const handle=await pt(group(g)+' [data-group-side="right"]');
+  await drag(handle,[handle[0]+45,handle[1]]);
+  check(results,'调宽不拉线，连接端随新边界移动',(await path()).startsWith('M631 385')&&await state('s.edges.length===1'),await path());
+  await drag(await pt(port(g,'top')),[925,242]);
+  check(results,'落到组内具体块优先关联内容',(await last()).to.target.blockId===b);
+  await c.click(926,243);await sleep(150);
+  await drag(await pt(port(b,'left')),[302,254]);
+  check(results,'块连到群组空白，目标为群组',(await last()).to.target.blockId===g,JSON.stringify((await last()).to.target));
+  await c.click(185,255);await sleep(100);await key('g',10);
+  check(results,'解组保留连线且无悬空组引用',await state(`s.groups.length===1&&s.edges.length===3&&s.edges[0].from.target.type==='point'&&s.edges[0].from.target.pos.x===631`));
+  await key('z');
+  check(results,'撤销解组恢复端点',await state(`s.groups.length===2&&s.edges[0].from.target.blockId==='${g}'`));
+  await state(`s.addEdge({kind:'ai',directed:true,from:{target:{type:'block',blockId:'${g}',side:'auto'}},to:{target:{type:'block',blockId:'${h}',side:'auto'}}})`);
+  await sleep(450);await c.send('Page.reload');await sleep(1550);
+  check(results,'重开画布后人工和 AI 连接均恢复',await run("document.querySelectorAll('[data-edge-id]').length===4&&!!document.querySelector('[data-edge-kind=ai]')"));
+  await c.click(...await pt('.top-bar button[title*="侧边栏"]'));await sleep(210);
+  check(results,'AI 来源显示群组',await run("document.querySelector('.ref-chip')?.textContent.includes('群组')"));
+  await c.click(...await pt('.ref-chip'));await sleep(140);
+  check(results,'来源跳回整个群组',await state(`s.selection.type==='group'&&s.selection.groupId==='${g}'`));
+  await state(`s.ungroup('${h}')`);await sleep(120);
+  check(results,'解组后自动端点停在原来的左边缘',await state("s.edges.at(-1).to.target.type==='point' && s.edges.at(-1).to.target.pos.x===776"));
+  await state(`{
+    const file=s.toCanvasFile();
+    const from={target:{type:'block',blockId:s.blocks[0].id,side:'right'}},to={target:{type:'block',blockId:s.blocks[1].id,side:'left'}};
+    const edge={...s.edges[0],from,to,kind:'annot',directed:true};
+    file.edges=[{...edge,id:'legacy'},{...edge,id:'drawn',points:[{x:380,y:300}]}];
+    s.loadCanvas(file);
+    return true;
+  }`);
+  check(results,'旧端口关系升级，人工节点保留',await state("s.edges[0].kind==='ai'&&s.edges[1].kind==='annot'"));
+  check(results,'无脚本异常',!errors.length,errors.join(','));
+} finally {chrome.kill();if(!summarize(results))process.exitCode=1}

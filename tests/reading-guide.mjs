@@ -1,0 +1,74 @@
+import {launchChrome,connect,freshNavigate,sleep,check,summarize} from './cdp.mjs';
+const results=[],chrome=await launchChrome(),errors=[];
+try{
+  const c=await connect(),run=s=>c.evaluate(s);
+  c.on('Runtime.exceptionThrown',e=>errors.push(e.exceptionDetails.exception?.description??e.exceptionDetails.text));
+  const verify=async(name,expr)=>check(results,name,!!await run(expr));
+  const click=async selector=>{
+    const xy=await run(`(()=>{const el=document.querySelector('${selector}');if(!el)throw Error('${selector}');el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+    await c.click(...xy);await sleep(170);
+  };
+  const set=async (sel,v)=>{await run(`(()=>{const s=document.querySelector('${sel}');s.value='${v}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);await sleep(160)};
+  const wait=async test=>{for(let i=0;i<65;i++){if(await run(test))return true;await sleep(100)}return false};
+  const url='http://localhost:5173/';
+  await freshNavigate(c,url);
+  await run(`(async()=>{
+    window.st=window.__canvasStore.getState;
+    window.svc=await import('/src/ai/services.ts');
+    const cfg=svc.emptySettings(),s=svc.makeService(svc.presets.find(p=>p.id==='compat'));
+    s.baseUrl='https://example.invalid/v1';s.apiKey='mock-companion';
+    s.chatModel='local-text';s.models=[{id:'local-text',kind:'chat',vision:false},{id:'read-vision',kind:'chat',vision:true}];
+    cfg.services.push(s);cfg.chatId=s.id;svc.saveSettings(cfg);
+    window.calls=[];
+    const real=fetch;
+    window.fetch=async(url,o)=>{
+      if(!String(url).startsWith('https://example.invalid'))return real(url,o);
+      const body=JSON.parse(o.body);calls.push(body);
+      const content=calls.length===1?'试着从两个人物之间的误会读起。先留意小夏怎么称呼邻居，再想想她为什么把一把钥匙交给了他。':'小夏 · 寄存钥匙的租客。她慢慢从日常来往里建立了信任。邻居 · 钥匙的保管人，两人从点头之交变成了朋友。';
+      return Response.json({choices:[{message:{content}}]});
+    };
+    window.__dropFiles([{name:'巷子里的钥匙.txt',data:btoa(unescape(encodeURIComponent('小夏搬到巷口，起初只和邻居点点头。半年后，她放心把家里的钥匙交给了他。')))}],105,110);
+  })()`);
+  await sleep(380); await click('.top-bar [title*="侧边栏"]');
+  await verify('拖入文稿后提示导引、不自动发送',"document.querySelector('.start-guide').title==='巷子里的钥匙.txt'&&!calls.length");
+  await verify('导引和小引用按钮并排', "Math.abs(document.querySelector('.start-guide').getBoundingClientRect().top-document.querySelector('.ai-sidebar .reference-button').getBoundingClientRect().top)<6&&!document.querySelector('.ai-sidebar .reference-button').textContent.trim()");
+  await c.screenshot('tests/shots/guide-start.png');
+  await click('.start-guide');
+  check(results,'导引写入同一份文稿、群组与侧栏',await wait("st().groups[0]?.reading&&st().blocks.length===2&&st().sidebarAnswers.length===1&&document.querySelectorAll('.ai-reply').length===1"));
+  await verify('按内容建议人物卡',"document.querySelector('.follow-ups button').textContent.includes('人物卡')&&calls.length===1");
+  await verify('仅显示引用数字',"document.querySelector('.ai-sidebar .reference-button').textContent==='1'");
+  await click('.ai-sidebar textarea');await c.type('保留的私人草稿');
+  await click('.follow-ups button');
+  check(results,'点击追问直接发送并包含原文与回答',await wait("calls.length===2&&JSON.stringify(calls[1]).includes('两个人物之间的误会')"));
+  check(results,'人物卡沿用共读区域且有原文',await wait("st().groups.length===1&&st().groups[0].blockIds.length===2&&JSON.stringify(calls[1]).includes('小夏搬到巷口')&&st().blocks.at(-1).generation.approach==='人物卡'&&st().edges.every(e=>e.kind==='ai')"));
+  await verify('点击建议不会发送或清掉草稿',"document.querySelector('.ai-sidebar textarea').value==='保留的私人草稿'&&!JSON.stringify(calls).includes('保留的私人草稿')");
+  await sleep(300);await c.screenshot('tests/shots/guide-cards.png');
+  await verify('导出包包含群组、卡片、原文和问题',`(async()=>{
+    const {archive,unpack,packageFiles}=await import('/src/storage/package.ts');
+    const {liveSnapshot}=await import('/src/storage/library.ts');
+    const clone=await unpack(await archive(liveSnapshot(st().toCanvasFile())));
+    const files=await packageFiles(clone);
+    return files.get('总稿.md').includes('共读')&&files.get('总稿.md').includes('人物卡')&&[...files.keys()].filter(f=>f.startsWith('AI回答/')).length===2;
+  })()`);
+  await click('.canvas-dock [aria-label="导视符号"]');
+  await verify('符号在工具栏一级可见',"document.querySelectorAll('.dock-symbols .dock-pop-cell').length===12");
+  await click('.dock-symbols .dock-pop-cell');await c.click(285,410);await sleep(170);
+  const pt=selector=>run(`(()=>{const r=document.querySelector('${selector}').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+  await c.drag(...await pt('.symbol-resize'),341,465,10);await sleep(180);
+  await verify('符号可自由缩放',"st().icons[0].symbolSize>55");
+  const [w,h]=await run('[st().icons[0].symbolSize,st().icons[0].symbolHeight]');
+  await click('.sign-rotate');
+  await verify('转向不会丢失图形与尺寸',`st().icons[0].rotation===90&&st().icons[0].symbolSize===${h}&&st().icons[0].symbolHeight===${w}&&document.querySelector('.logic-icon [data-sign=forward] path').getAttribute('transform')==='rotate(90 ${w/2} ${h/2})'`);
+  const prev=await pt('.logic-icon');
+  await c.drag(...prev,172,380,10);await sleep(180);
+  await verify('符号可自由移动',"st().icons[0].attach.pos.x<180");
+  await click('.canvas-dock [aria-label="导视符号"]');
+  await run(`(()=>{const dt=new DataTransfer();const sym=document.querySelectorAll('.dock-pop-cell')[1];
+    const fire=(el,k)=>el.dispatchEvent(new DragEvent(k,{dataTransfer:dt,clientX:202,clientY:522,bubbles:true,cancelable:true}));
+    fire(sym,'dragstart');fire(document.querySelector('.canvas-viewport'),'drop');fire(sym,'dragend');
+  })()`);await sleep(180);
+  await verify('支持从面板直接拖放',"st().icons.length===2&&st().icons[1].sign==='both'");
+  await sleep(700);await c.send('Page.reload');await sleep(1800);
+  await verify('重开后群组和符号保留',"__canvasStore.getState().groups[0]?.blockIds.length===2&&__canvasStore.getState().icons[0]?.symbolSize>55&&__canvasStore.getState().icons[0]?.rotation===90");
+  check(results,'无脚本异常',!errors.length,JSON.stringify(errors));
+}finally{chrome.kill();if(!summarize(results))process.exitCode=1}

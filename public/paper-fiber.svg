@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340">
+  <filter id="pulp" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".54 .37" numOctaves="3" seed="37" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 .34 0 0 0 0 .28 0 0 0 0 .17 .185 0 0 0 -.075"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#pulp)"/>
+  <g stroke="#755f39" stroke-width=".75" stroke-opacity=".15" fill="none" stroke-linecap="round">
+    <path d="M14 33q6 -1 13 -5m19 56l4 2m33 -72q2 4 3 12m4 46l-5 3M183 56q12 -1 15 -4M294 32l-6 9m-38 22l8 2M149 131q-4 9 -9 12M41 176l-6 -4M211 184q-3 -6 -4 -13M276 123q5 3 11 3M318 90l5 6M263 193l-3 4M120 93l4 2M185 96l5 14M104 160l-2 6"/>
+    <path d="M84 236l-11 3M26 201l4 7M38 296q4 5 9 6M184 242l-4 7M234 211l-2 -8M289 281l-14 1M152 314l7 -5M313 201q-5 9 -5 13M252 307l6 -3M135 266l-5 2M213 289l4 8M126 218l-9 -3M264 242l4 12M93 300l2 -6M155 189l5 -3M327 159l-7 -6"/>
+  </g>
+</svg>

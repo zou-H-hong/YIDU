@@ -1,0 +1,100 @@
+dialog.ai-settings.service-dialog {
+  position:fixed; inset:0; margin:auto; padding:0; gap:0;
+  width:min(796px,95vw); height:min(644px,93vh); max-height:93vh;
+  background:#fcfcfb; border:1px solid #d5d7d6; border-radius:17px;
+  color:#303538; font:13px/1.55 "Microsoft YaHei UI",system-ui,sans-serif;
+  box-shadow:0 20px 90px #181f2a30;
+}
+.service-dialog:not([open]) { display:none; }
+.service-dialog::backdrop { background:#21262c24; }
+.service-dialog button,.service-dialog :is(select,input,textarea) {
+  font:inherit; color:inherit;
+}
+.service-dialog button {
+  cursor:pointer; border:1px solid #d9ddde; border-radius:8px; background:white;
+  padding:7px 12px; white-space:nowrap;
+}
+.service-dialog button:hover { background:#f0f3f3; }
+.service-dialog button:disabled { opacity:.5; cursor:default; }
+.service-dialog .ai-settings-title,.service-dialog footer {
+  display:flex; justify-content:space-between; gap:12px; align-items:center; padding:12px 22px;
+  border-bottom:1px solid #e5e6e5; font-size:16px; font-weight:600;
+}
+.service-dialog .ai-settings-title button { font:20px/1 system-ui; padding:4px 7px; border:0; background:transparent; }
+.service-layout { display:grid; grid-template-columns:191px minmax(0,1fr); flex:1; min-height:0; }
+.service-dialog nav {
+  padding:16px 10px; background:#f2f3f3; border-right:1px solid #e4e6e6; display:flex;
+  flex-direction:column; gap:6px; min-height:0;
+}
+.service-profiles { overflow:auto; }
+.service-dialog nav button {
+  display:flex; width:100%; background:transparent; border:0; gap:8px; text-align:left;
+  padding:10px; align-items:center;
+}
+.service-dialog nav button span { overflow:hidden; text-overflow:ellipsis; }
+.service-dialog nav button.current { background:#dfe9e8; color:#245e60; font-weight:600; }
+.service-dialog nav button:hover { background:#e6eaea; }
+.service-dialog nav small { margin-left:auto; font-weight:400; }
+.service-nav-label,.service-profiles p { padding:9px 10px 2px; font-size:12px; color:#737d80; }
+.service-dialog section { padding:21px 26px; overflow:auto; min-width:0; scrollbar-width:thin; }
+.service-dialog h2 { font-size:17px; font-weight:600; }
+.service-dialog h2 small { font-weight:400; color:#7b8084; margin-left:8px; font-size:12px; }
+.service-dialog p { color:#747b81; font-size:12px; margin:6px 0; line-height:1.7; }
+.service-dialog h3 { margin:12px 0 6px; font-size:12px; font-weight:500; color:#697277; }
+.service-presets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.service-dialog .service-presets button { display:flex; align-items:center; gap:10px; min-width:0; padding:6px 10px; }
+.service-icon {
+  display:inline-grid; place-items:center; flex:none; width:23px; height:23px; border-radius:7px;
+  background:#eaf0f8; color:#45658d; font:600 12px/1 system-ui,sans-serif;
+}
+.service-icon:is([data-brand=mimo],[data-brand=claude],[data-brand=minimax]) { background:#f8eae1; color:#a75731; }
+.service-icon:is([data-brand=qwen],[data-brand=gemini],[data-brand=lmstudio]) { background:#eeebfb; color:#675bac; }
+.service-icon:is([data-brand=openai],[data-brand=ollama],[data-brand=kimi]) { background:#eceeee; color:#303538; }
+.service-icon:is([data-brand=compat],[data-brand=messages],[data-brand=custom]) { background:#e3f0eb; color:#317169; }
+.service-dialog .service-field,.service-dialog section>label,.service-editor>label,.service-basic>label,.service-dialog details>label { margin-top:15px; }
+.service-dialog label { color:inherit; font:inherit; gap:6px; }
+.service-dialog .service-check { flex-direction:row; align-items:center; gap:6px; cursor:pointer; color:#53676a; font-size:12px; }
+.service-dialog input[type=checkbox] { accent-color:#317778; width:14px; height:14px; }
+.ai-settings.service-dialog :is(input:not([type=checkbox]),select,textarea) {
+  border:1px solid #d7dbdc; background:white; border-radius:8px; width:100%;
+  padding:8px 10px; font:inherit; min-width:0; color:#333c42;
+}
+.service-dialog :is(input,select,textarea):focus { outline:2px solid #32747638; border-color:#599090; }
+.service-dialog .service-row,.service-dialog .service-label { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+.service-dialog .service-row { margin-top:5px; }
+.ai-settings.service-dialog select.service-pick { width:75px; flex:none; }
+.service-dialog .service-advanced { margin-top:17px; }
+.service-dialog summary { cursor:pointer; }
+.service-dialog .service-notes { margin-top:16px; }
+.service-dialog .remove-service { border:0; color:#a45045; background:none; padding-right:0; font-size:12px; }
+.service-dialog footer { border:0; border-top:1px solid #e5e6e5; font-size:12px; font-weight:400; color:#697277; }
+.service-dialog footer span { overflow-wrap:anywhere; }
+.service-dialog footer .error { color:#a14d36; }
+.service-dialog .service-save { color:white; background:#2e7072; border:0; font-size:13px; padding:9px 20px; }
+.service-dialog .service-save:hover { background:#215d5e; }
+.branch-prompt .model-switch { flex:1; min-width:0; display:flex; gap:2px; align-items:center; }
+.branch-prompt .model-switch select { width:100%; min-width:0; color:#526879; border:0; background:transparent; font-size:12px; text-overflow:ellipsis; }
+.branch-prompt .model-switch button { padding:4px; font-size:15px; }
+@media(max-width:710px){
+  .service-layout {grid-template-columns:132px minmax(0,1fr)}
+  .service-dialog section {padding:14px}
+  .service-presets {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .service-icon {display:none}
+  .service-dialog .service-row {flex-wrap:wrap}
+  .service-dialog .service-label {flex-wrap:wrap}
+}
+.service-dialog .vector-link {
+  display:flex; align-items:center; text-align:left; gap:10px; width:100%; margin-top:12px;
+  color:#2d696b; background:#edf4f3; border-color:#dae8e6; font-weight:600;
+}
+.service-dialog .vector-link span { flex:1; overflow:hidden; text-overflow:ellipsis; font-weight:400; color:#627a7b; font-size:12px; }
+.service-dialog .vector-link:hover { background:#e2efed; }
+.service-credentials { margin-top:14px; border-top:1px solid #e1e6e6; padding-top:12px; }
+.service-credentials summary { color:#396b6d; margin-bottom:8px; }
+.service-editor .service-label h2 { min-width:0; }
+.service-dialog p { overflow-wrap:anywhere; }
+.service-dialog .service-section { margin:0; }
+.service-dialog .service-section h3 { margin:9px 0 5px; }
+.service-dialog [data-index-status] { color:#306963; }
+.service-dialog .service-editor>label.service-check { margin-top:10px; }
+.service-dialog .service-editor .service-notes { margin-top:10px; }

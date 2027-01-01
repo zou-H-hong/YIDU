@@ -81,6 +81,23 @@ dsh plugin --profile web add ./dsh-yidu-0.2.0.tgz
 
 使用外部 AI 时，问题和相关材料会发送给你选择的服务，可能产生费用。分享画布包前，请检查其中的原件和对话。
 
+## 从源码运行
+
+如果你想做自己的阅读工具，可以直接从这份源码开始。画布、文字锚点、阅读器、AI 共读、知识库、数据导入导出和 DSH 插件均在仓库中。
+
+可以[下载最新源码 ZIP](https://github.com/zou-H-hong/YIDU/archive/refs/heads/main.zip)，解压后在项目目录运行下面最后两条命令。早期发行页的自动源码包仅包含发布当时的说明文件。推荐使用 Node.js 24，已安装 Git 的用户可直接执行以下命令。
+
+```sh
+git clone https://github.com/zou-H-hong/YIDU.git
+cd YIDU
+npm ci
+npm run dev
+```
+
+打开 [localhost:5173](http://localhost:5173/)，点击顶部画布名称，选择「《乡土中国》示例画布」。本地阅读和编辑无需模型密钥。开发版与 Windows 版、DSH 插件共用端口，请先关闭已启动的版本。
+
+[开发与打包指南](docs/development.md) · [画布文件格式](画布文件包说明.md) · [阅读字体与许可](public/fonts/reader/SOURCES.md)
+
 ## 社区
 
 欢迎用微信扫码加入「已读画布用户群」，分享你的读书画布、反馈问题，或聊聊希望已读增加哪些功能。
@@ -93,4 +110,4 @@ Copyright © 2027 葓hong（[zou-H-hong](https://github.com/zou-H-hong)）
 
 已读的自研代码采用 [MIT 许可证](LICENSE)。欢迎使用、修改、分发和商用，也欢迎基于已读创造自己的产品。分发软件副本或其中的实质性部分时，请保留版权声明和许可声明。
 
-第三方组件和字体沿用各自的许可证，详见 Windows 压缩包和 DSH 插件中的 `NOTICE.txt`。
+第三方组件和字体沿用各自的许可证，详见 Windows 压缩包和 DSH 插件中的 `NOTICE.txt`。MIT 许可范围不包括「已读·YIDU」品牌标识和官方用户群二维码。发布自己的版本时，请清楚标明发行方。

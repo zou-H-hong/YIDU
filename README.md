@@ -59,27 +59,27 @@
 
 ## 下载与安装
 
-**[下载 Windows 64 位版](https://github.com/zou-H-hong/YIDU/releases/download/v0.2.0/YIDU-0.2.0-win-x64.zip)**　·　[DeepSeek Harness 插件](https://github.com/zou-H-hong/YIDU/releases/download/v0.2.0/dsh-yidu-0.2.0.tgz)　·　[Windows 32 位临时版](https://github.com/zou-H-hong/YIDU/releases/download/v0.2.0/YIDU-0.2.0-win-x86.zip)　·　[全部版本与校验文件](https://github.com/zou-H-hong/YIDU/releases)
+**[下载 Windows 64 位桌面版 v0.3.0](https://github.com/zou-H-hong/YIDU/releases/download/v0.3.0/YIDU-0.3.0-win-x64.zip)**　·　[DeepSeek Harness 插件](https://github.com/zou-H-hong/YIDU/releases/download/v0.3.0/dsh-yidu-0.3.0.tgz)　·　[版本说明和校验文件](https://github.com/zou-H-hong/YIDU/releases/tag/v0.3.0)
 
-### Windows
+### Windows 桌面版
 
-大多数电脑请选择 **64 位版**。把 ZIP 完整解压到同一文件夹，双击 `YIDU.exe`。如果浏览器没有自动打开，请访问 [localhost:5173](http://localhost:5173/)。使用期间保持服务窗口运行，保存后按 `Ctrl+C` 退出。
+把 ZIP 完整解压，进入 `YIDU` 文件夹，双击 `YIDU.exe`。已读会在独立窗口中打开，无需安装或手动启动服务。移动程序时请保留整个文件夹。当前版本未使用发布者证书签名，可用发布页的 `SHA256SUMS.txt` 校验下载文件。
 
-32 位版是临时兼容版本，已在 64 位 Windows 下运行验证，尚未在原生 32 位系统上实测。两个版本均未使用发布者证书签名，可用[发布页](https://github.com/zou-H-hong/YIDU/releases/tag/v0.2.0)的 `SHA256SUMS.txt` 校验下载文件。
+**旧版用户请先迁移笔记。** 从 v0.3.0 起，Windows 仅支持 64 位独立桌面版。原浏览器启动版和 32 位临时版已停止支持。请在原浏览器中点顶部画布名称 →「导出画布包」，再到桌面版点画布名称 →「导入」。逐张迁移并检查附件，确认笔记完整后再清理旧数据。详见[迁移步骤](docs/使用说明.md#从浏览器迁移到桌面版或换电脑)。
 
 ### DeepSeek Harness 插件
 
-已有 DSH 的用户可直接安装插件，无需另装 Windows 版。在下载目录打开终端，运行以下命令。使用其他配置时，请把 `web` 换成对应的配置名。
+已有 DSH 的用户可单独使用插件。在下载目录打开终端，运行以下命令。使用其他配置时，请把 `web` 换成对应的配置名。
 
 ```sh
-dsh plugin --profile web add ./dsh-yidu-0.2.0.tgz
+dsh plugin --profile web add ./dsh-yidu-0.3.0.tgz
 ```
 
-重启对应的 DSH 会话，输入 `/yidu`，点击返回的本机链接。输入 `/yidu stop` 停止服务。插件与独立版共用 5173 端口，同一时间只运行一个。插件不会自动读取 DSH 聊天记录或沿用其模型密钥。
+重启对应的 DSH 会话，输入 `/yidu`，点击返回的本机链接。输入 `/yidu stop` 停止服务。插件不会自动读取 DSH 聊天记录或沿用其模型密钥。
 
 ## 笔记存在哪里
 
-画布默认保存在当前浏览器的本机站点数据中。**清除站点数据前请先备份。** 点击顶部画布名称，在「本机自动保存」中设置备份目录。换电脑时可使用「导出画布包」和「导入」。如果引用了其他画布，记得分别备份。
+桌面版把画布和附件保存在当前用户的本机应用数据目录中。DSH 插件使用当前浏览器的站点数据。两者各自保存，互不自动同步。点击顶部画布名称，在「本机自动保存」中设置备份目录，也可以「导出画布包」。如果引用了其他画布，记得分别备份。
 
 使用外部 AI 时，问题和相关材料会发送给你选择的服务，可能产生费用。分享画布包前，请检查其中的原件和对话。
 
@@ -96,7 +96,7 @@ npm ci
 npm run dev
 ```
 
-打开 [localhost:5173](http://localhost:5173/)，点击顶部画布名称，选择「《乡土中国》示例画布」。本地阅读和编辑无需模型密钥。开发版与 Windows 版、DSH 插件共用端口，请先关闭已启动的版本。
+打开 [localhost:5173](http://localhost:5173/)，点击顶部画布名称，选择「《乡土中国》示例画布」。本地阅读和编辑无需模型密钥。开发服务器和 DSH 插件默认使用同一端口，启动前请先关闭另一个服务。桌面版不占用此端口。
 
 [开发与打包指南](docs/development.md) · [画布文件格式](画布文件包说明.md) · [阅读字体与许可](public/fonts/reader/SOURCES.md)
 

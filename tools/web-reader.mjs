@@ -54,6 +54,13 @@ async function download(url,image,signal,redirects=0){
   return {url:url.href,html:decoder.decode(data),plain:type==='text/plain'};
 }
 
+// 网页服务和桌面版共用同一套下载限制，入口各自校验请求来源。
+export async function readArticle(input,signal){
+  if(input.length>10000)throw Error('网址太长');
+  const {url,image}=JSON.parse(input);
+  return download(new URL(url),image===true,signal);
+}
+
 export async function readWeb(req,res){
     res.setHeader('Content-Type','application/json; charset=utf-8');
     res.setHeader('Cache-Control','no-store');
@@ -72,8 +79,7 @@ export async function readWeb(req,res){
         input+=chunk;
         if(input.length>10000)throw Error('网址太长');
       }
-      const {url,image}=JSON.parse(input);
-      const result=await download(new URL(url),image===true,ctrl.signal);
+      const result=await readArticle(input,ctrl.signal);
       res.end(JSON.stringify(result));
     }catch(e){
       res.statusCode=400;

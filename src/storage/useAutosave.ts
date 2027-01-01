@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { assetStore } from '../assets/assetStore';
 import { useCanvasStore } from '../store/canvasStore';
 import { useConnectStore } from '../edges/connectStore';
-import { useReaderStore } from '../reader/readerStore';
+import { flushProgress, useReaderStore } from '../reader/readerStore';
 import { newId } from '../utils/id';
 import { idbGet, idbSet } from './idb';
 import { emptyCanvasFile } from './schema';
@@ -166,6 +166,12 @@ export function useAutosave(){
          s.hiddenReplies!==p.hiddenReplies || s.sidebarAnswers!==p.sidebarAnswers || s.annotations!==p.annotations || s.title!==p.title || s.viewport!==p.viewport)changed();
     });
     void start();
+    const offClose=window.yiduDesktop?.onClose(async()=>{
+      if(state().busy)throw Error('画布切换中');
+      flushProgress();
+      await saveNow(true);
+      if(state().busy||state().status==='error'||saved!==generation)throw Error('保存尚未完成');
+    });
     const flush=()=>{void saveNow(true).catch(()=>{})};
     const hidden=()=>{if(document.visibilityState==='hidden')flush()};
     const guard=(e:BeforeUnloadEvent)=>{
@@ -183,6 +189,7 @@ export function useAutosave(){
     window.addEventListener('beforeunload',guard);
     window.addEventListener('keydown',key);
     return ()=>{
+      offClose?.();
       unsubscribe();
       document.removeEventListener('visibilitychange',hidden);
       window.removeEventListener('pagehide',flush);

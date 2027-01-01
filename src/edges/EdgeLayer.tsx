@@ -1,4 +1,5 @@
 import {useDocumentInk} from './documentInk';
+import {askText} from '../utils/askText';
 import { bookColor } from '../reader/documents';
 import { branchPosition, branchRoute } from '../ai/branch';
 import { portNodes, type PortNode, translateEdge } from '../store/groups';
@@ -230,9 +231,9 @@ function EdgePath({
           e.stopPropagation();
           onSelect();
         }}
-        onDoubleClick={(e) => {
+        onDoubleClick={async(e) => {
           e.stopPropagation();
-          const text = window.prompt('连线文字（如：导致 / 因为）', edge.label?.text ?? '');
+          const text = await askText('连线文字（如「导致」「因为」）', edge.label?.text ?? '');
           if (text != null) onLabelChange(text);
         }}
       />

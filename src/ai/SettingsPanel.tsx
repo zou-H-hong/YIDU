@@ -157,7 +157,7 @@ export function SettingsPanel({onClose}:{onClose:()=>void}){
     try{
       saveSettings({...config,services,chatId,autoQuotes:!!embeddingId&&config.autoQuotes});
       onClose();
-    }catch{fail('浏览器无法保存设置。请检查本地存储空间。')}
+    }catch{fail('无法保存设置。请检查本地存储空间。')}
   }
   function modelField(s:Service,role:Purpose){
     const isChat=role==='chat', field=isChat?'chatModel':'embedModel';
@@ -316,7 +316,7 @@ export function SettingsPanel({onClose}:{onClose:()=>void}){
       </section>
     </div>
     <footer>
-      <span role="status" className={error?'error':''}>{error||message||'密钥仅存于当前浏览器，不会写入画布文件。'}</span>
+      <span role="status" className={error?'error':''}>{error||message||'密钥保存在本机，不会写入画布文件。'}</span>
       {busy?<button onClick={stop}>停止</button>:<button className="service-save" onClick={save}>保存设置</button>}
     </footer>
   </dialog>;

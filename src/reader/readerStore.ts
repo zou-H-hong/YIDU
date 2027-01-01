@@ -16,7 +16,7 @@ type LivePoint=ReadingPoint & {capture?:()=>ReadingPoint['textAnchor']};
 // 滚动时立即更新指示，停下后才写入画布。跳转和关书前先保存最后一帧。
 let timer:number|undefined;
 let pending:ReadingPoint|null=null;
-function flushProgress(){
+export function flushProgress(){
   window.clearTimeout(timer);
   const point=pending;
   pending=null;

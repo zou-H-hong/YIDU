@@ -1,0 +1,13 @@
+{
+  "name": "yidu-desktop-build",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.3"
+  },
+  "overrides": {
+    "glob": "15.0.21"
+  }
+}

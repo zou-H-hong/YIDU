@@ -1,7 +1,7 @@
 {
   "name": "yidu",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "start": "node tools/serve.mjs",
+    "package:desktop": "npm run build && node desktop/package.mjs",
     "package:win": "npm run build && node tools/package-win.mjs"
   },
   "dependencies": {

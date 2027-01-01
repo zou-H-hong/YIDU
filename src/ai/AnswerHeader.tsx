@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {askText} from '../utils/askText';
 import {useEscape} from '../canvas/escape';
 import type {AnswerBlock} from './branch';
 
@@ -12,7 +13,7 @@ export function CopyQuestion({text}:{text:string}){
       setCopied(true);
       window.clearTimeout(timer.current);
       timer.current=window.setTimeout(()=>setCopied(false),1500);
-    }catch{window.prompt('复制问题',text)}
+    }catch{await askText('复制问题',text,true)}
   }
   return <button type="button" className="question-copy" title={copied?'已复制':'复制问题'}
     aria-label={copied?'已复制':'复制问题'} onClick={()=>void copy()}>

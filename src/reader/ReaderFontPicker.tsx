@@ -100,7 +100,7 @@ export function ReaderFontPicker({font,choose}:{font:ReaderFont;choose:(id:Reade
           if(picked)void add(picked);
         }}/>
       </div>
-      <p>支持 TTF、OTF、WOFF 和 WOFF2。仅在当前浏览器使用，不上传字体。</p>
+      <p>支持 TTF、OTF、WOFF 和 WOFF2。仅在本机使用，不上传字体。</p>
       {error&&<p role="alert">{error}</p>}
       {families&&<>
         <input type="search" aria-label="搜索电脑字体" placeholder="搜索字体名称" value={filter} onChange={e=>setFilter(e.target.value)}/>

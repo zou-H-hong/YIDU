@@ -173,7 +173,9 @@ export function StorageBar(){
       {view==='files'&&directory&&<div className="library-list">{files.map(file=>
         <button key={file} className="tool-btn" onClick={()=>void run(async()=>createCanvas(await readFromFolder(directory,file)))}>{file}</button>)}</div>}
       {view==='settings'&&<>
-        <div className="library-note">画布和附件自动存在当前浏览器。清除网站数据会清空本地库，建议另存一份到电脑文件夹。</div>
+        <div className="library-note">{window.yiduDesktop
+          ?'画布和附件自动保存在已读的本机资料库中。迁移网页版笔记时，请先在原浏览器导出画布包，再从这里的「导入」打开。'
+          :'画布和附件自动存在当前浏览器。清除网站数据会清空本地库，建议另存一份到电脑文件夹。'}</div>
         <button className="tool-btn" onClick={()=>void run(()=>saveNow(true),false)}>立即保存　Ctrl + S</button>
         {fs&&<>
           <div className="library-note">{folder?'备份目录 · '+folder:'每张画布自动备份到独立文件夹，包含总稿、双向链接笔记和原件。'}</div>
@@ -185,7 +187,7 @@ export function StorageBar(){
           },false)}>重连上次</button>}
           {(folder||warning)&&<button className="tool-btn" onClick={()=>void run(disconnectFolder,false)}>停止文件夹备份</button>}
         </>}
-        {!fs&&<div className="library-note">当前浏览器不支持目录授权。可通过导出保存含附件的单文件副本。</div>}
+        {!fs&&<div className="library-note">当前环境不支持目录授权。可通过导出保存含附件的单文件副本。</div>}
         {library.backingUp&&<div className="library-note">正在备份附件与画布…</div>}
       </>}
       {(message||error||warning)&&<div className="library-error" role="alert">{message||error||warning}</div>}
